@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GoTalk-App</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="sentence-bar">
+    <div id="sentence" class="sentence" role="group" aria-label="Satz"></div>
+    <div class="controls">
+      <button id="btn-speak" class="control control-speak" type="button" disabled>Sprechen</button>
+      <button id="btn-back" class="control" type="button" disabled>Zurück</button>
+      <button id="btn-clear" class="control" type="button" disabled>Leeren</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="title-row">
+      <h1 id="page-title" aria-live="polite"></h1>
+      <button id="btn-edit" class="btn-edit" type="button" hidden>Bearbeiten</button>
+    </div>
+    <div id="edit-bar" class="edit-bar" hidden>
+      <strong>Kachel zum Bearbeiten antippen</strong>
+      <select id="edit-page" aria-label="Seite"></select>
+      <button id="btn-tts" type="button">Stimme &amp; Tempo</button>
+      <button id="btn-edit-done" class="primary" type="button">Fertig</button>
+    </div>
+    <p id="message" class="message" role="alert" hidden></p>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <nav id="core-bar" class="core-bar" aria-label="Wichtige Wörter"></nav>
+
+  <dialog id="pin-dialog" aria-labelledby="pin-heading">
+    <form id="pin-form">
+      <h2 id="pin-heading">PIN eingeben</h2>
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" aria-labelledby="pin-heading" autofocus>
+      <p id="pin-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" data-close>Abbrechen</button>
+        <button class="primary" type="submit">Weiter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tile-dialog" aria-labelledby="tile-heading">
+    <form id="tile-form" novalidate>
+      <h2 id="tile-heading">Kachel bearbeiten</h2>
+      <div id="tile-preview" class="tile tile-preview" aria-hidden="true"></div>
+
+      <label class="field">Kachel-Text
+        <input id="tile-label" type="text" autocomplete="off">
+      </label>
+      <label id="tile-speak-row" class="field">Sprechtext (leer = Kachel-Text)
+        <input id="tile-speak" type="text" autocomplete="off">
+      </label>
+      <label class="check">Farbe <input id="tile-color" type="color"></label>
+      <label id="tile-sentence-row" class="check"><input id="tile-sentence" type="checkbox"> In Satzleiste</label>
+      <label class="check"><input id="tile-hide-label" type="checkbox"> Text auf Kachel ausblenden (nur mit Bild)</label>
+
+      <fieldset>
+        <legend>Bild</legend>
+        <p id="image-status"></p>
+        <label class="field">PNG, JPG oder WEBP hochladen
+          <input id="image-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+        </label>
+        <button id="image-remove" type="button">Bild entfernen</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Audio</legend>
+        <p id="audio-status"></p>
+        <label class="field">MP3, M4A oder WAV hochladen
+          <input id="audio-file" type="file" accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav">
+        </label>
+        <button id="audio-play" type="button">Anhören</button>
+        <button id="audio-remove" type="button">Audio löschen</button>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <p id="tile-error" class="error" role="alert" hidden></p>
+        <button type="button" data-close>Abbrechen</button>
+        <button id="tile-save" class="primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tts-dialog" aria-labelledby="tts-heading">
+    <form id="tts-form">
+      <h2 id="tts-heading">Stimme &amp; Tempo</h2>
+      <label class="field">Stimme
+        <select id="tts-voice"></select>
+      </label>
+      <label class="field"><span>Tempo: <output id="tts-rate-value"></output></span>
+        <input id="tts-rate" type="range" min="0.5" max="1.5" step="0.1">
+      </label>
+      <button id="tts-test" type="button">Testen</button>
+      <p id="tts-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" data-close>Abbrechen</button>
+        <button class="primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+  <script src="edit.js"></script>
+</body>
+</html>

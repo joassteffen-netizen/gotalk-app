@@ -1,0 +1,83 @@
+﻿{
+  "meta": {
+    "appName": "GoTalk-App",
+    "language": "de-DE",
+    "pinLock": "1234",
+    "tts": {
+      "voiceName": null,
+      "rate": 1.0,
+      "pitch": 1.0
+    }
+  },
+  "coreBar": [
+    { "id": "core-ja", "label": "Ja", "speak": "Ja", "color": "#2e7d32", "role": "phrase" },
+    { "id": "core-nein", "label": "Nein", "speak": "Nein", "color": "#c62828", "role": "phrase" },
+    { "id": "core-hilfe", "label": "Hilfe", "speak": "Ich brauche Hilfe", "color": "#ef6c00", "role": "phrase" },
+    { "id": "core-stop", "label": "Pause", "speak": "Pause bitte", "color": "#6a1b9a", "role": "phrase" },
+    { "id": "core-ich-moechte", "label": "Ich möchte", "speak": "Ich möchte", "color": "#1565c0", "role": "starter" }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "title": "Start",
+      "type": "grid",
+      "grid": { "cols": 3, "rows": 3 },
+      "tiles": [
+        { "id": "t-essen", "label": "Essen & Trinken", "action": "nav", "targetPage": "essen", "color": "#fff3e0" },
+        { "id": "t-orte", "label": "Orte", "action": "nav", "targetPage": "orte", "color": "#e8f5e9" },
+        { "id": "t-gefuehle", "label": "Gefühle", "action": "nav", "targetPage": "gefuehle", "color": "#e3f2fd" },
+        { "id": "t-ich-will", "label": "Ich will", "speak": "Ich will", "addToSentence": true, "color": "#bbdefb" },
+        { "id": "t-mehr", "label": "Mehr", "speak": "mehr", "addToSentence": true, "color": "#c8e6c9" },
+        { "id": "t-fertig", "label": "Fertig", "speak": "Ich bin fertig", "addToSentence": true, "color": "#ffe0b2" },
+        { "id": "t-frage", "label": "Was ist das?", "speak": "Was ist das?", "color": "#f3e5f5" },
+        { "id": "t-danke", "label": "Danke", "speak": "Danke", "color": "#e0f7fa" },
+        { "id": "t-szene-haus", "label": "Haus-Plan", "action": "nav", "targetPage": "szene-haus", "color": "#eceff1" }
+      ]
+    },
+    {
+      "id": "essen",
+      "title": "Essen & Trinken",
+      "type": "grid",
+      "grid": { "cols": 3, "rows": 3 },
+      "tiles": [
+        { "id": "e-zurueck", "label": "Zurück", "action": "nav", "targetPage": "home", "color": "#cfd8dc" },
+        { "id": "e-wasser", "label": "Wasser", "speak": "Wasser", "addToSentence": true, "color": "#e1f5fe" },
+        { "id": "e-kaffee", "label": "Kaffee", "speak": "Kaffee", "addToSentence": true, "color": "#efebe9" },
+        { "id": "e-brot", "label": "Brot", "speak": "Brot", "addToSentence": true, "color": "#fff8e1" },
+        { "id": "e-obst", "label": "Obst", "speak": "Obst", "addToSentence": true, "color": "#f1f8e9" },
+        { "id": "e-hunger", "label": "Hunger", "speak": "Ich habe Hunger", "color": "#ffe0b2" },
+        { "id": "e-durst", "label": "Durst", "speak": "Ich habe Durst", "color": "#b3e5fc" },
+        { "id": "e-zu-heiss", "label": "Zu heiß", "speak": "Das ist zu heiß", "color": "#ffccbc" },
+        { "id": "e-lecker", "label": "Lecker", "speak": "Das schmeckt gut", "color": "#dcedc8" }
+      ]
+    },
+    {
+      "id": "orte",
+      "title": "Orte",
+      "type": "grid",
+      "grid": { "cols": 3, "rows": 2 },
+      "tiles": [
+        { "id": "o-zurueck", "label": "Zurück", "action": "nav", "targetPage": "home", "color": "#cfd8dc" },
+        { "id": "o-garten", "label": "Garten", "speak": "Garten", "addToSentence": true, "audioKey": "audio-ort-garten", "color": "#e8f5e9" },
+        { "id": "o-kueche", "label": "Küche", "speak": "Küche", "addToSentence": true, "audioKey": "audio-ort-kueche", "color": "#fff3e0" },
+        { "id": "o-bad", "label": "Bad / WC", "speak": "Bad", "addToSentence": true, "audioKey": "audio-ort-bad", "color": "#e0f7fa" },
+        { "id": "o-zimmer", "label": "Zimmer", "speak": "Zimmer", "addToSentence": true, "audioKey": "audio-ort-zimmer", "color": "#ede7f6" },
+        { "id": "o-auto", "label": "Auto / Raus", "speak": "Rausgehen", "addToSentence": true, "audioKey": "audio-ort-auto", "color": "#eceff1" }
+      ]
+    },
+    {
+      "id": "gefuehle",
+      "title": "Gefühle & Körper",
+      "type": "grid",
+      "grid": { "cols": 3, "rows": 2 },
+      "tiles": [
+        { "id": "g-zurueck", "label": "Zurück", "action": "nav", "targetPage": "home", "color": "#cfd8dc" },
+        { "id": "g-gut", "label": "Gut", "speak": "Mir geht es gut", "color": "#e8f5e9" },
+        { "id": "g-muede", "label": "Müde", "speak": "Ich bin müde", "color": "#e8eaf6" },
+        { "id": "g-schmerz", "label": "Schmerzen", "speak": "Ich habe Schmerzen", "color": "#ffebee" },
+        { "id": "g-laut", "label": "Zu laut", "speak": "Es ist zu laut", "color": "#fffde7" },
+        { "id": "g-ruhe", "label": "Ruhe", "speak": "Ich brauche Ruhe", "color": "#e0f2f1" }
+      ]
+    }
+  ]
+}
