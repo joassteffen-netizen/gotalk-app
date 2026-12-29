@@ -23,7 +23,8 @@ async function commit(newConfig, changes = [], replaceAll = false) {
     currentPageId = null;
   }
   for (const { store, key, blob } of changes) setMedia(store, key, blob);
-  sentence = sentence.map((tile) => findTile(config, tile.id) ?? tile);
+  // Geänderte Kacheln in der Satzleiste aktualisieren, gelöschte entfernen
+  sentence = sentence.map((tile) => findTile(config, tile.id)).filter(Boolean);
   renderAll();
   // Browser bitten, die Daten nicht automatisch aufzuräumen
   navigator.storage?.persist?.().catch(() => {});
@@ -77,15 +78,26 @@ for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
 
-/* ---------- Kachel bearbeiten ---------- */
+/* ---------- Kachel bearbeiten und hinzufügen ---------- */
 
 // draft.audio / draft.image: undefined = unverändert, null = entfernen, Blob = neu
 let draft = null;
 
-function openTileEditor(tile) {
+// Ohne crypto.randomUUID(): das fehlt, wenn die App per http im Heimnetz geöffnet wird
+function newTileId() {
+  let id;
+  do {
+    id = `t-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  } while (findTile(config, id));
+  return id;
+}
+
+// newOnPage: ID der Seite, auf der die Kachel beim Speichern neu angelegt wird
+function openTileEditor(tile, newOnPage = null) {
   const isNav = tile.action === "nav";
   draft = {
     tile,
+    newOnPage,
     audioUrl: media.audio.get(audioKey(tile)),
     imageUrl: media.images.get(imageKey(tile)),
     tempUrls: [],
@@ -99,11 +111,18 @@ function openTileEditor(tile) {
   // Navigationskacheln wechseln die Seite: kein Sprechtext, keine Satzleiste
   $("tile-speak-row").hidden = isNav;
   $("tile-sentence-row").hidden = isNav;
+  $("tile-heading").textContent = newOnPage ? "Neue Kachel" : "Kachel bearbeiten";
+  // Die Core-Leiste ist fest: ihre Kacheln lassen sich ändern, aber nicht löschen
+  $("tile-delete").hidden = Boolean(newOnPage) || config.coreBar.includes(tile);
   showError("tile-error");
   renderDraft();
   $("tile-dialog").showModal();
   $("tile-dialog").scrollTop = 0;
 }
+
+$("btn-add-tile").addEventListener("click", () => {
+  openTileEditor({ id: newTileId(), label: "", color: "#ffffff" }, currentPageId);
+});
 
 // Formularwerte auf eine Kopie der Kachel übertragen
 function tileFromForm() {
@@ -119,10 +138,11 @@ function tileFromForm() {
 }
 
 function renderDraft() {
-  fillTile($("tile-preview"), tileFromForm(), draft.imageUrl);
+  const tile = tileFromForm();
+  fillTile($("tile-preview"), tile, draft.imageUrl ?? null); // null: kein Bild, auch nicht das gespeicherte
   $("audio-status").textContent = draft.audioUrl ? "Audio-Datei vorhanden" : "Keine Audio-Datei";
   $("audio-remove").disabled = !draft.audioUrl;
-  $("audio-play").disabled = !draft.audioUrl && draft.tile.action === "nav";
+  $("audio-play").disabled = !draft.audioUrl && (tile.action === "nav" || !spokenText(tile));
   $("image-status").textContent = draft.imageUrl ? "Bild vorhanden" : "Kein Bild – der Text wird angezeigt";
   $("image-remove").disabled = !draft.imageUrl;
 }
@@ -227,12 +247,15 @@ $("tile-form").addEventListener("submit", async (event) => {
   if (draft.audio !== undefined) changes.push({ store: "audio", key: audioKey(tile), blob: draft.audio });
   if (draft.image !== undefined) changes.push({ store: "images", key: imageKey(tile), blob: draft.image });
 
+  const { newOnPage } = draft;
   const newConfig = structuredClone(config);
-  Object.assign(findTile(newConfig, tile.id), tile);
+  if (newOnPage) newConfig.pages.find((page) => page.id === newOnPage).tiles.push(tile);
+  else Object.assign(findTile(newConfig, tile.id), tile);
   $("tile-save").disabled = true;
   try {
     await commit(newConfig, changes);
     $("tile-dialog").close();
+    if (newOnPage) el.grid.lastElementChild.scrollIntoView();
   } catch (error) {
     showError("tile-error", saveErrorText(error));
   } finally {
@@ -245,6 +268,48 @@ $("tile-dialog").addEventListener("close", () => {
   $("tile-preview").replaceChildren();
   draft.tempUrls.forEach((url) => URL.revokeObjectURL(url));
   draft = null;
+});
+
+/* ---------- Kachel löschen ---------- */
+
+$("tile-delete").addEventListener("click", () => {
+  const { tile } = draft;
+  const target = tile.action === "nav" && findPage(tile.targetPage);
+  $("delete-text").textContent =
+    `„${tile.label}“ wird mit Bild und Audio-Datei endgültig gelöscht.` +
+    (target
+      ? ` Achtung: Diese Kachel öffnet die Seite „${target.title}“. Seitenwechsel-Kacheln können in der App nicht neu angelegt werden.`
+      : "");
+  showError("delete-error");
+  $("delete-dialog").showModal();
+});
+
+$("delete-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { tile } = draft;
+  const newConfig = structuredClone(config);
+  const page = newConfig.pages.find((entry) => entry.id === currentPageId);
+  page.tiles = page.tiles.filter((entry) => entry.id !== tile.id);
+
+  // Bild und Audio nur entfernen, wenn keine andere Kachel (auch der Core-Leiste) sie benutzt
+  const remaining = [newConfig.coreBar, ...newConfig.pages.map((entry) => entry.tiles)].flat();
+  const changes = [];
+  for (const [store, keyOf] of [["audio", audioKey], ["images", imageKey]]) {
+    const key = keyOf(tile);
+    if (!remaining.some((entry) => keyOf(entry) === key)) changes.push({ store, key, blob: null });
+  }
+
+  $("delete-confirm").disabled = true;
+  try {
+    await commit(newConfig, changes);
+    $("delete-dialog").close();
+    $("tile-dialog").close();
+  } catch (error) {
+    console.error(error);
+    showError("delete-error", "Löschen hat nicht funktioniert.");
+  } finally {
+    $("delete-confirm").disabled = false;
+  }
 });
 
 /* ---------- Stimme und Tempo ---------- */

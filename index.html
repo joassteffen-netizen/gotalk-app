@@ -28,6 +28,7 @@
     <div id="edit-bar" class="edit-bar" hidden>
       <strong>Kachel zum Bearbeiten antippen</strong>
       <select id="edit-page" aria-label="Seite"></select>
+      <button id="btn-add-tile" type="button">+ Kachel</button>
       <button id="btn-tts" type="button">Stimme &amp; Tempo</button>
       <button id="btn-backup" type="button">Backup</button>
       <button id="btn-edit-done" class="primary" type="button">Fertig</button>
@@ -84,10 +85,24 @@
         <button id="audio-remove" type="button">Audio löschen</button>
       </fieldset>
 
+      <button id="tile-delete" class="danger" type="button">Kachel löschen</button>
+
       <div class="dialog-actions">
         <p id="tile-error" class="error" role="alert" hidden></p>
         <button type="button" data-close>Abbrechen</button>
         <button id="tile-save" class="primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-text">
+    <form id="delete-form">
+      <h2 id="delete-heading">Kachel löschen?</h2>
+      <p id="delete-text"></p>
+      <p id="delete-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" data-close>Abbrechen</button>
+        <button id="delete-confirm" class="danger" type="submit">Löschen</button>
       </div>
     </form>
   </dialog>
