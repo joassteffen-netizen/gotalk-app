@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>GoTalk-App</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,6 +29,7 @@
       <strong>Kachel zum Bearbeiten antippen</strong>
       <select id="edit-page" aria-label="Seite"></select>
       <button id="btn-tts" type="button">Stimme &amp; Tempo</button>
+      <button id="btn-backup" type="button">Backup</button>
       <button id="btn-edit-done" class="primary" type="button">Fertig</button>
     </div>
     <p id="message" class="message" role="alert" hidden></p>
@@ -106,8 +110,25 @@
     </form>
   </dialog>
 
+  <dialog id="backup-dialog" aria-labelledby="backup-heading">
+    <form id="backup-form">
+      <h2 id="backup-heading">Backup</h2>
+      <p>Das Backup enthält alle Kacheln, Einstellungen, die PIN, Audio-Dateien und Bilder.</p>
+      <button id="backup-export" type="button">Backup exportieren</button>
+      <button id="backup-import" type="button">Backup importieren</button>
+      <input id="backup-file" type="file" accept=".json,application/json" aria-label="Backup-Datei" hidden>
+      <p id="backup-status" role="status"></p>
+      <p id="backup-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" data-close>Schließen</button>
+        <button id="backup-restore" class="primary" type="submit" hidden>Jetzt ersetzen</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="db.js"></script>
   <script src="app.js"></script>
   <script src="edit.js"></script>
+  <script src="backup.js"></script>
 </body>
 </html>

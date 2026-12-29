@@ -51,8 +51,10 @@ const db = (() => {
 
   // Speichert alles zusammen oder gar nichts.
   // media: [{ store: "audio" | "images", key, blob }] – blob null löscht den Eintrag
-  function save(config, media = []) {
+  // replaceAll: vorher alle vorhandenen Audio-Dateien und Bilder entfernen (Backup-Import)
+  function save(config, media = [], replaceAll = false) {
     return transact("readwrite", (tx) => {
+      if (replaceAll) for (const store of STORES) tx.objectStore(store).clear();
       tx.objectStore("config").put(config, "current");
       for (const { store, key, blob } of media) {
         if (blob) tx.objectStore(store).put(blob, key);

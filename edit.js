@@ -11,10 +11,17 @@ const MAX_IMAGE_SIZE = 1000; // Pixel – größere Fotos werden verkleinert
 /* ---------- Speichern ---------- */
 
 // Speichert zuerst in IndexedDB und übernimmt die Änderung erst danach in die laufende App
-async function commit(newConfig, changes = []) {
-  await db.save(newConfig, changes);
+async function commit(newConfig, changes = [], replaceAll = false) {
+  await db.save(newConfig, changes, replaceAll);
   stopPlayback();
   config = newConfig;
+  if (replaceAll) {
+    for (const store of ["audio", "images"]) {
+      for (const key of [...media[store].keys()]) setMedia(store, key, null);
+    }
+    sentence = [];
+    currentPageId = null;
+  }
   for (const { store, key, blob } of changes) setMedia(store, key, blob);
   sentence = sentence.map((tile) => findTile(config, tile.id) ?? tile);
   renderAll();
